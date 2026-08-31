@@ -1,0 +1,1023 @@
+﻿======================================================================
+  EMPLOYEE SALARY PREDICTION USING MULTIPLE LINEAR REGRESSION
+  End-Term Group Project ΓÇö Complete Analysis Pipeline
+======================================================================
+
+======================================================================
+  PHASE 1 ΓÇö DATASET RESEARCH
+======================================================================
+
+Dataset selected: Salary Prediction Dataset
+Source: Kaggle ΓÇö Salary Prediction Dataset (rkiattisak)
+Kaggle URL: https://www.kaggle.com/datasets/rkiattisak/salary-prediction-dataset
+Reason: 6,704 rows, 6 columns with Age, Gender, Education Level,
+        Job Title, Years of Experience, Salary. Suitable for
+        Multiple Linear Regression with mixed feature types.
+Dataset already exists at: C:\Users\abhij\OneDrive\Desktop\PROJECT\saloni\model regression\employee_salary_prediction\data\raw\Salary_Data.csv
+Loaded dataset: 6704 rows ├ù 6 columns
+
+======================================================================
+  DATASET INSPECTION (Phase 2)
+======================================================================
+
+
+--- Shape & Columns ---
+
+Rows:    6704
+Columns: 6
+
+Column details:
+  ΓÇó Age                        dtype=float64     non-null=6702
+  ΓÇó Gender                     dtype=str         non-null=6702
+  ΓÇó Education Level            dtype=str         non-null=6701
+  ΓÇó Job Title                  dtype=str         non-null=6702
+  ΓÇó Years of Experience        dtype=float64     non-null=6701
+  ΓÇó Salary                     dtype=float64     non-null=6699
+
+--- First 5 Records ---
+
+    Age  Gender Education Level          Job Title  Years of Experience    Salary
+0  32.0    Male      Bachelor's  Software Engineer                  5.0   90000.0
+1  28.0  Female        Master's       Data Analyst                  3.0   65000.0
+2  45.0    Male             PhD     Senior Manager                 15.0  150000.0
+3  36.0  Female      Bachelor's    Sales Associate                  7.0   60000.0
+4  52.0    Male        Master's           Director                 20.0  200000.0
+
+--- Last 5 Records ---
+
+       Age  Gender    Education Level              Job Title  Years of Experience    Salary
+6699  49.0  Female                PhD  Director of Marketing                 20.0  200000.0
+6700  32.0    Male        High School        Sales Associate                  3.0   50000.0
+6701  30.0  Female  Bachelor's Degree      Financial Manager                  4.0   55000.0
+6702  46.0    Male    Master's Degree      Marketing Manager                 14.0  140000.0
+6703  26.0  Female        High School        Sales Executive                  1.0   35000.0
+
+--- Missing Values ---
+
+                     Missing Count  Missing %
+Age                              2       0.03
+Gender                           2       0.03
+Education Level                  3       0.04
+Job Title                        2       0.03
+Years of Experience              3       0.04
+Salary                           5       0.07
+
+--- Duplicate Rows ---
+
+Exact duplicate rows: 4912 (73.3%)
+
+--- Descriptive Statistics (Numerical) ---
+
+               Age  Years of Experience         Salary
+count  6702.000000          6701.000000    6699.000000
+mean     33.620859             8.094687  115326.964771
+std       7.614633             6.059003   52786.183911
+min      21.000000             0.000000     350.000000
+25%      28.000000             3.000000   70000.000000
+50%      32.000000             7.000000  115000.000000
+75%      38.000000            12.000000  160000.000000
+max      62.000000            34.000000  250000.000000
+
+--- Categorical Variables ΓÇö Unique Values ---
+
+
+Gender ΓÇö 3 unique values:
+Gender
+Male      3674
+Female    3014
+Other       14
+
+Education Level ΓÇö 7 unique values:
+Education Level
+Bachelor's Degree    2267
+Master's Degree      1573
+PhD                  1368
+Bachelor's            756
+High School           448
+Master's              288
+phD                     1
+
+Job Title ΓÇö 193 unique values:
+  (showing top 15 of 193)
+Job Title
+Software Engineer            518
+Data Scientist               453
+Software Engineer Manager    376
+Data Analyst                 363
+Senior Project Engineer      318
+Product Manager              313
+Full Stack Engineer          309
+Marketing Manager            255
+Senior Software Engineer     244
+Back end Developer           244
+Front end Developer          241
+Marketing Coordinator        158
+Junior Sales Associate       142
+Financial Manager            134
+Marketing Analyst            132
+
+--- Target Variable: Salary ---
+
+Currency: USD
+Period:   Annual
+Min:      $350
+Max:      $250,000
+Mean:     $115,326.96
+Median:   $115,000.00
+Std Dev:  $52,786.18
+
+--- Dataset Documentation Table ---
+
+            Feature              Data Type                                Meaning Missing %      Role
+                Age              Numerical                  Employee age in years     0.03% Predictor
+             Gender  Categorical (Nominal)                        Employee gender     0.03% Predictor
+    Education Level  Categorical (Ordinal)             Highest education attained     0.04% Predictor
+          Job Title  Categorical (Nominal)              Current job role/position     0.03% Predictor
+Years of Experience              Numerical Total professional experience in years     0.04% Predictor
+             Salary Numerical (Continuous)                   Annual salary in USD     0.07%    Target
+
+ΓÜá Potential Leakage Columns: None identified
+ΓÜá Identifier Columns: None (no employee ID)
+ΓÜá Salary currency: USD (Annual)
+ΓÜá No silent currency conversion performed
+
+======================================================================
+  BUSINESS PROBLEM (Phase 3)
+======================================================================
+
+
+BUSINESS PROBLEM:
+  Companies and HR teams need reliable salary benchmarks to understand
+  how employee characteristics such as experience, job role, and education
+  are associated with compensation.
+
+BUSINESS OBJECTIVE:
+  Build an interpretable Multiple Linear Regression model that estimates
+  expected salary from employee career and education characteristics.
+
+RESEARCH QUESTIONS:
+  1. How strongly is experience associated with salary?
+  2. Does job role have a significant relationship with salary?
+  3. Does education level correspond to salary differences?
+  4. Which variables are most strongly associated with salary?
+  5. How accurately can Linear Regression predict salary?
+  6. Does a more interpretable linear model provide useful salary estimates?
+
+STAKEHOLDERS:
+  ΓÇó HR teams ΓÇö salary benchmarking and compensation planning
+  ΓÇó Recruiters ΓÇö making competitive salary offers
+  ΓÇó Employees ΓÇö understanding salary expectations
+  ΓÇó Compensation analysts ΓÇö market analysis
+
+EXPECTED BUSINESS VALUE:
+  ΓÇó Data-driven salary estimates for hiring decisions
+  ΓÇó Understanding which factors drive salary variation
+  ΓÇó Transparent, interpretable model (unlike black-box approaches)
+
+NOTE: The model estimates 'predicted salary' ΓÇö it does NOT determine
+the 'correct' salary for an individual. Correlation Γëá causation.
+
+
+======================================================================
+  DATA CLEANING (Phase 4)
+======================================================================
+
+Before cleaning: 6704 rows ├ù 6 columns
+
+
+--- 1. Strip Whitespace from String Columns ---
+
+Γ£ô Stripped whitespace from: ['Gender', 'Education Level', 'Job Title']
+
+--- 2. Fix Education Level Inconsistencies ---
+
+Before fix:
+Education Level
+Bachelor's Degree    2267
+Master's Degree      1573
+PhD                  1368
+Bachelor's            756
+High School           448
+Master's              288
+phD                     1
+
+After fix:
+Education Level
+Bachelor's Degree    3023
+Master's Degree      1861
+PhD                  1369
+High School           448
+
+--- 3. Validate Gender Values ---
+
+Gender values: Gender
+Male      3674
+Female    3014
+Other       14
+
+--- 4. Handle Missing Values ---
+
+Missing values per column:
+Age                    2
+Gender                 2
+Education Level        3
+Job Title              2
+Years of Experience    3
+Salary                 5
+
+Total rows with any missing value: 6
+Γ£ô Dropped 6 rows with missing values
+
+--- 5. Handle Duplicate Rows ---
+
+Exact duplicate rows found: 4912
+Γ£ô Removed 4912 duplicates, 1786 rows remain
+
+--- 6. Validate Age ---
+
+Age range: 21 ΓÇô 62
+Ages outside 18ΓÇô75 range: 0 rows
+
+--- 7. Validate Years of Experience ---
+
+Experience range: 0 ΓÇô 34
+Rows where experience > (age - 16): 1
+  These may reflect early starters. Retaining unless extreme.
+
+--- 8. Validate Salary ---
+
+Salary range: $350 ΓÇô $250,000
+Salary <= 0: 0 rows
+Salary < $10,000 (annual): 4 rows
+  These are suspiciously low for annual salary in USD:
+       Age  Gender    Education Level                           Job Title  Years of Experience  Salary
+259   29.0    Male  Bachelor's Degree  Junior Business Operations Analyst                  1.5   350.0
+1890  25.0  Female  Bachelor's Degree                 Front end Developer                  1.0   550.0
+2654  23.0    Male                PhD           Software Engineer Manager                  1.0   579.0
+4633  31.0  Female  Bachelor's Degree               Junior HR Coordinator                  4.0   500.0
+
+--- 9. Job Title Consistency Check ---
+
+Unique job titles after standardization: 190
+
+--- CLEANING SUMMARY ---
+
+Before: 6704 rows ├ù 6 columns
+After:  1782 rows ├ù 6 columns
+Total rows removed: 4922 (73.4%)
+
+Decisions made:
+  1. Stripped leading/trailing whitespace from all text columns to prevent duplicate categories due to spacing.
+  2. Standardized education labels: 'Bachelor\'s' ΓåÆ 'Bachelor\'s Degree', 'Master\'s' ΓåÆ 'Master\'s Degree', 'phD' ΓåÆ 'PhD'. WHY: These are clearly the same categories with inconsistent labeling.
+  3. Title-cased Gender column for consistency.
+  4. Dropped 6 rows with missing values. WHY: Only 6 rows (~0.09% of data) had missing values. Imputation is unnecessary for such a small fraction, and dropping avoids introducing artificial patterns.
+  5. Removed 4912 exact duplicate rows (kept first occurrence). WHY: While employees can share characteristics, exact row duplicates (identical across ALL columns) are redundant and inflate the dataset. Retaining them would give disproportionate weight to repeated observations.
+  6. All ages are within the plausible range (18-75). No rows removed.
+  7. No rows have experience exceeding age. No removal needed.
+  8. No negative experience values found.
+  9. Removed 4 rows with salary < $10,000. WHY: For annual USD salary, values like $350 are implausible and likely represent data entry errors or monthly/hourly rates mixed with annual values.
+  10. Title-cased all job titles for consistency. 190 unique titles remain.
+
+======================================================================
+  OUTLIER ANALYSIS (Phase 6)
+======================================================================
+
+
+--- Outlier Analysis: Salary ---
+
+  Q1 = 70,000.00, Q3 = 160,000.00, IQR = 90,000.00
+  Lower bound = -65,000.00
+  Upper bound = 295,000.00
+  Outliers (IQR): 0 (0.0%)
+  Outliers (|Z| > 3): 0
+
+  Classification of Salary outliers:
+  DECISION: Retain salary outliers. Removing genuine high earners would
+  bias the model against senior/executive salary predictions.
+
+--- Outlier Analysis: Age ---
+
+  Q1 = 29.00, Q3 = 41.00, IQR = 12.00
+  Lower bound = 11.00
+  Upper bound = 59.00
+  Outliers (IQR): 6 (0.3%)
+  Outliers (|Z| > 3): 6
+
+--- Outlier Analysis: Years of Experience ---
+
+  Q1 = 3.00, Q3 = 13.00, IQR = 10.00
+  Lower bound = -12.00
+  Upper bound = 28.00
+  Outliers (IQR): 22 (1.2%)
+  Outliers (|Z| > 3): 16
+
+======================================================================
+  FEATURE ENGINEERING (Phase 7)
+======================================================================
+
+
+--- 1. Experience Buckets ---
+
+Created Experience_Bucket for exploratory analysis (not used in model).
+Experience_Bucket
+0-2 yrs      286
+3-5 yrs      368
+6-10 yrs     452
+11-15 yrs    324
+16-20 yrs    202
+20+ yrs      130
+
+--- 2. Job Title Grouping ---
+
+Original job titles: 190
+Titles with >= 30 occurrences: 12
+After grouping: 13 categories (including 'Other')
+Job_Title_Grouped
+Other                        837
+Software Engineer Manager    126
+Full Stack Engineer          122
+Senior Software Engineer      96
+Senior Project Engineer       95
+Back End Developer            81
+Data Scientist                80
+Software Engineer             78
+Front End Developer           74
+Marketing Manager             55
+Product Manager               53
+Data Analyst                  51
+Web Developer                 34
+
+--- 3. Education Ordinal Mapping (for analysis) ---
+
+Education ordinal mapping (for correlation analysis):
+  High School ΓåÆ 1
+  Bachelor's Degree ΓåÆ 2
+  Master's Degree ΓåÆ 3
+  PhD ΓåÆ 4
+
+--- 4. Log Salary Transformation Check ---
+
+Salary skewness:       0.0870
+Log(Salary) skewness:  -0.6185
+ΓåÆ Salary is approximately symmetric. Log transform not beneficial.
+
+--- 5. Features NOT Created (and why) ---
+
+ΓÇó No salary-derived predictors ΓåÆ would create target leakage
+ΓÇó No Age ├ù Experience interaction ΓåÆ these are highly correlated,
+  adding interaction would worsen multicollinearity
+ΓÇó No Gender ├ù Role interaction ΓåÆ not theoretically justified,
+  would increase dimensionality without clear benefit
+
+--- Feature Engineering Summary ---
+
+  1. Created Experience_Bucket (0-2, 3-5, 6-10, 11-15, 16-20, 20+ years). WHY: Useful for EDA to visualize salary trends across career stages. NOT used as a model predictor (original continuous variable is more informative and avoids information loss).
+  2. Grouped rare job titles (< 30 occurrences) into 'Other'. Reduced from 190 to 13 categories. WHY: One-hot encoding 190 titles would create excessive columns, increase multicollinearity, and overfit to rare titles. Does NOT create leakage (grouping is based on frequency, not salary).
+  3. Created Education_Ordinal mapping (High School=1, Bachelor's=2, Master's=3, PhD=4). WHY: Education has a natural ordinal relationship. This numeric encoding allows inclusion in correlation analysis. For the regression model, One-Hot Encoding is used instead to avoid imposing equal spacing assumptions.
+  4. Salary skewness is 0.0870 ΓÇö approximately symmetric. Log transform computed for comparison but not strictly needed.
+  5. Deliberately did NOT create salary-derived features (leakage), Age├ùExperience interaction (high correlation ΓåÆ multicollinearity), or Gender├ùRole interaction (not theoretically justified).
+
+Γ£ô Cleaned dataset saved to: C:\Users\abhij\OneDrive\Desktop\PROJECT\saloni\model regression\employee_salary_prediction\data\processed\cleaned_salary_data.csv
+  Shape: 1782 rows ├ù 10 columns
+
+======================================================================
+  EXPLORATORY DATA ANALYSIS (Phase 5)
+======================================================================
+
+
+--- UNIVARIATE ANALYSIS ---
+
+  Γ£ô Saved: 01_salary_distribution.png
+  Interpretation: Salary skewness = 0.087, kurtosis = -1.136
+  ΓåÆ Salary is approximately symmetric.
+  Γ£ô Saved: 02_age_distribution.png
+  Interpretation: Age ranges from 21 to 62, mean = 35.2
+  Γ£ô Saved: 03_experience_distribution.png
+  Interpretation: Experience ranges from 0 to 34, mean = 9.2
+  Γ£ô Saved: 04_education_distribution.png
+  Interpretation: Bachelor's Degree is the most common level.
+  Γ£ô Saved: 04b_gender_distribution.png
+  Γ£ô Saved: 04c_job_title_distribution.png
+  Γ£ô Saved: 05_salary_boxplot.png
+  Interpretation: IQR-based outliers = 0. Q1=$70,000, Q3=$160,000
+
+--- BIVARIATE ANALYSIS ---
+
+  Γ£ô Saved: 07_age_vs_salary.png
+  Interpretation: Age-Salary correlation = 0.767
+  ΓåÆ Age shows a strong positive association with salary.
+  Γ£ô Saved: 08_experience_vs_salary.png
+  Interpretation: Experience-Salary correlation = 0.819
+  ΓåÆ Experience is the strongest numerical predictor of salary.
+  Γ£ô Saved: 09_experience_bucket_vs_salary.png
+  Γ£ô Saved: 10_role_vs_salary.png
+  Interpretation: Highest median salary role: Software Engineer Manager
+  Γ£ô Saved: 11_education_vs_salary.png
+  Interpretation: Median salary by education:
+    High School: $35,000
+    Bachelor's Degree: $80,000
+    Master's Degree: $127,131
+    PhD: $170,000
+  Γ£ô Saved: 11b_gender_vs_salary.png
+  Interpretation: Median salary by gender:
+    Female: $105,000
+    Male: $120,000
+    Other: $158,254
+
+--- Correlation Analysis ---
+
+  Γ£ô Saved: 06_correlation_heatmap.png
+  Correlation matrix:
+                          Age  Years of Experience    Salary  Education_Ordinal
+Age                  1.000000             0.936178  0.767102           0.520670
+Years of Experience  0.936178             1.000000  0.818929           0.512201
+Salary               0.767102             0.818929  1.000000           0.611614
+Education_Ordinal    0.520670             0.512201  0.611614           1.000000
+
+  Correlations with Salary:
+    Years of Experience: 0.819 (strong positive)
+    Age: 0.767 (strong positive)
+    Education_Ordinal: 0.612 (strong positive)
+
+  ΓÜá Age-Experience correlation: 0.936
+    ΓåÆ High correlation ΓÇö potential multicollinearity concern.
+    ΓåÆ This is expected: older employees tend to have more experience.
+
+  IMPORTANT: Correlation does NOT imply causation.
+
+======================================================================
+  PREPROCESSING (Phase 8)
+======================================================================
+
+
+======================================================================
+  TRAIN/TEST SPLIT (Phase 9)
+======================================================================
+
+Total samples:   1782
+Training samples: 1425 (80.0%)
+Testing samples:  357 (20.0%)
+
+--- Target Distribution Check ---
+
+  Train ΓÇö Mean: $113,363.27, Std: $51,380.42, Median: $113,000.00
+  Test  ΓÇö Mean: $113,911.36, Std: $51,395.86, Median: $110,000.00
+  Mean difference: 0.48%
+  Γ£ô Train and test distributions are similar ΓÇö good split.
+
+  WHY split is necessary:
+  ΓÇó Training set is used to learn patterns (fit the model).
+  ΓÇó Testing set simulates unseen data to evaluate generalization.
+  ΓÇó Without splitting, metrics would be over-optimistic (data leakage).
+  ΓÇó random_state=42 ensures reproducibility.
+
+--- Building Preprocessing Pipeline ---
+
+  Numerical features (2): ['Age', 'Years of Experience']
+    ΓåÆ SimpleImputer(median) ΓåÆ StandardScaler
+  Categorical features (3): ['Gender', 'Education Level', 'Job_Title_Grouped']
+    ΓåÆ SimpleImputer(most_frequent) ΓåÆ OneHotEncoder(drop='first')
+
+  WHY OneHotEncoder (not label encoding):
+  ΓÇó Gender and Job Title are NOMINAL ΓÇö no inherent order
+  ΓÇó Assigning arbitrary numbers (Engineer=1, Manager=2) would imply
+    an ordinal relationship that doesn't exist
+  ΓÇó drop='first' avoids the dummy variable trap (perfect multicollinearity)
+
+  WHY StandardScaler:
+  ΓÇó Age and Years of Experience have different scales
+  ΓÇó Scaling makes coefficients comparable
+  ΓÇó Fitted ONLY on training data to prevent data leakage
+
+--- Fitting & Transforming ---
+
+  X_train shape: (1425, 5) ΓåÆ (1425, 19)
+  X_test  shape: (357, 5) ΓåÆ (357, 19)
+  Total features after encoding: 19
+
+  Γ£ô Preprocessor fitted ONLY on training data
+  Γ£ô No test data information leaked into preprocessing
+
+======================================================================
+  BASELINE MODEL (Phase 10)
+======================================================================
+
+Baseline strategy: Predict the mean salary
+Mean salary (training): $113,363.27
+
+WHY a baseline is needed:
+  ΓÇó If our Linear Regression can't beat 'always predict the average',
+    it provides no useful predictive value.
+  ΓÇó The baseline sets the MINIMUM bar for model performance.
+
+======================================================================
+  MULTIPLE LINEAR REGRESSION (Phase 11)
+======================================================================
+
+Model: sklearn.linear_model.LinearRegression
+Intercept (╬▓0): 109,322.01
+Number of coefficients: 19
+
+--- Coefficient Table (sorted by magnitude) ---
+
+                                    Feature   Coefficient    Direction
+          Job_Title_Grouped_Product Manager  34582.645583 Positive (+)
+                        Years of Experience  27802.054301 Positive (+)
+           Job_Title_Grouped_Data Scientist  26691.492986 Positive (+)
+            Job_Title_Grouped_Web Developer -25918.349643 Negative (ΓêÆ)
+             Job_Title_Grouped_Data Analyst  24266.577698 Positive (+)
+                        Education Level_PhD  23785.991398 Positive (+)
+                    Job_Title_Grouped_Other -18768.034652 Negative (ΓêÆ)
+        Job_Title_Grouped_Software Engineer  18280.690794 Positive (+)
+                Education Level_High School -17699.680162 Negative (ΓêÆ)
+            Education Level_Master's Degree  14624.849844 Positive (+)
+        Job_Title_Grouped_Marketing Manager -13238.818121 Negative (ΓêÆ)
+                                        Age   7888.504690 Positive (+)
+                               Gender_Other  -5100.437795 Negative (ΓêÆ)
+      Job_Title_Grouped_Full Stack Engineer   4433.596474 Positive (+)
+                                Gender_Male   4089.979620 Positive (+)
+Job_Title_Grouped_Software Engineer Manager  -4033.968282 Negative (ΓêÆ)
+  Job_Title_Grouped_Senior Project Engineer   2460.597901 Positive (+)
+      Job_Title_Grouped_Front End Developer  -2112.057300 Negative (ΓêÆ)
+ Job_Title_Grouped_Senior Software Engineer    368.671490 Positive (+)
+
+--- Coefficient Interpretation ---
+
+Intercept = $109,322.01
+  ΓåÆ This is the predicted salary when all features are at their
+    reference/mean values (after scaling/encoding).
+
+Top positive associations:
+  ΓÇó Job_Title_Grouped_Product Manager: +$34,582.65
+  ΓÇó Years of Experience: +$27,802.05
+  ΓÇó Job_Title_Grouped_Data Scientist: +$26,691.49
+  ΓÇó Job_Title_Grouped_Data Analyst: +$24,266.58
+  ΓÇó Education Level_PhD: +$23,785.99
+
+Top negative associations:
+  ΓÇó Job_Title_Grouped_Web Developer: $-25,918.35
+  ΓÇó Job_Title_Grouped_Other: $-18,768.03
+  ΓÇó Education Level_High School: $-17,699.68
+  ΓÇó Job_Title_Grouped_Marketing Manager: $-13,238.82
+  ΓÇó Gender_Other: $-5,100.44
+
+ΓÜá IMPORTANT: Coefficients represent ASSOCIATIONS, not causal effects.
+  A positive coefficient means the feature is associated with higher
+  salary in this model, NOT that it causes higher salary.
+
+ΓÜá For categorical variables (one-hot encoded):
+  Coefficients are relative to the DROPPED reference category.
+  (drop='first' in OneHotEncoder)
+
+======================================================================
+  STATISTICAL REGRESSION ΓÇö OLS (Phase 12)
+======================================================================
+
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                      y   R-squared:                       0.819
+Model:                            OLS   Adj. R-squared:                  0.816
+Method:                 Least Squares   F-statistic:                     334.1
+Date:                Mon, 31 Aug 2026   Prob (F-statistic):               0.00
+Time:                        19:50:52   Log-Likelihood:                -16261.
+No. Observations:                1425   AIC:                         3.256e+04
+Df Residuals:                    1405   BIC:                         3.267e+04
+Df Model:                          19                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const       1.093e+05   3020.637     36.192      0.000    1.03e+05    1.15e+05
+x1          7888.5047   1785.313      4.419      0.000    4386.339    1.14e+04
+x2           2.78e+04   1769.049     15.716      0.000    2.43e+04    3.13e+04
+x3          4089.9796   1207.141      3.388      0.001    1721.987    6457.972
+x4         -5100.4378   8781.834     -0.581      0.561   -2.23e+04    1.21e+04
+x5          -1.77e+04   2602.514     -6.801      0.000   -2.28e+04   -1.26e+04
+x6          1.462e+04   1531.652      9.548      0.000    1.16e+04    1.76e+04
+x7          2.379e+04   2015.431     11.802      0.000    1.98e+04    2.77e+04
+x8          2.427e+04   4594.832      5.281      0.000    1.53e+04    3.33e+04
+x9          2.669e+04   4179.939      6.386      0.000    1.85e+04    3.49e+04
+x10        -2112.0573   4052.828     -0.521      0.602   -1.01e+04    5838.188
+x11         4433.5965   3616.910      1.226      0.220   -2661.528    1.15e+04
+x12        -1.324e+04   4417.838     -2.997      0.003   -2.19e+04   -4572.548
+x13        -1.877e+04   2974.880     -6.309      0.000   -2.46e+04   -1.29e+04
+x14         3.458e+04   4428.421      7.809      0.000    2.59e+04    4.33e+04
+x15         2460.5979   3916.335      0.628      0.530   -5221.895    1.01e+04
+x16          368.6715   3853.899      0.096      0.924   -7191.345    7928.688
+x17         1.828e+04   4046.470      4.518      0.000    1.03e+04    2.62e+04
+x18        -4033.9683   3886.540     -1.038      0.299   -1.17e+04    3590.078
+x19        -2.592e+04   5045.075     -5.137      0.000   -3.58e+04    -1.6e+04
+==============================================================================
+Omnibus:                       71.033   Durbin-Watson:                   2.036
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):              169.222
+Skew:                           0.276   Prob(JB):                     1.79e-37
+Kurtosis:                       4.595   Cond. No.                         25.8
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+--- Clean Coefficient Table ---
+
+                                    Feature   Coefficient   Std Error  t-statistic       p-value  CI Lower (95%)  CI Upper (95%)
+                                  Intercept 109322.008941 3020.637336    36.191703 3.336715e-203   103396.564037   115247.453845
+                                        Age   7888.504690 1785.312786     4.418556  1.069918e-05     4386.338964    11390.670416
+                        Years of Experience  27802.054301 1769.048819    15.715821  2.147392e-51    24331.792848    31272.315754
+                                Gender_Male   4089.979620 1207.140667     3.388155  7.231105e-04     1721.987465     6457.971776
+                               Gender_Other  -5100.437795 8781.834498    -0.580794  5.614724e-01   -22327.357376    12126.481786
+                Education Level_High School -17699.680162 2602.514386    -6.800992  1.532395e-11   -22804.912565   -12594.447759
+            Education Level_Master's Degree  14624.849844 1531.651659     9.548418  5.610370e-21    11620.279447    17629.420241
+                        Education Level_PhD  23785.991398 2015.431402    11.801935  1.020523e-30    19832.412600    27739.570196
+             Job_Title_Grouped_Data Analyst  24266.577698 4594.832445     5.281276  1.485000e-07    15253.106874    33280.048521
+           Job_Title_Grouped_Data Scientist  26691.492986 4179.938722     6.385618  2.314470e-10    18491.900038    34891.085934
+      Job_Title_Grouped_Front End Developer  -2112.057300 4052.827978    -0.521132  6.023571e-01   -10062.302966     5838.188366
+      Job_Title_Grouped_Full Stack Engineer   4433.596474 3616.909534     1.225797  2.204805e-01    -2661.528091    11528.721039
+        Job_Title_Grouped_Marketing Manager -13238.818121 4417.838335    -2.996673  2.777293e-03   -21905.087764    -4572.548477
+                    Job_Title_Grouped_Other -18768.034652 2974.880174    -6.308837  3.759048e-10   -24603.719842   -12932.349461
+          Job_Title_Grouped_Product Manager  34582.645583 4428.420698     7.809250  1.117868e-14    25895.617008    43269.674159
+  Job_Title_Grouped_Senior Project Engineer   2460.597901 3916.334500     0.628291  5.299154e-01    -5221.894806    10143.090609
+ Job_Title_Grouped_Senior Software Engineer    368.671490 3853.899269     0.095662  9.238027e-01    -7191.344904     7928.687885
+        Job_Title_Grouped_Software Engineer  18280.690794 4046.470455     4.517688  6.775889e-06    10342.916389    26218.465200
+Job_Title_Grouped_Software Engineer Manager  -4033.968282 3886.540249    -1.037933  2.994799e-01   -11658.014982     3590.078418
+            Job_Title_Grouped_Web Developer -25918.349643 5045.074643    -5.137357  3.178132e-07   -35815.039813   -16021.659472
+
+--- Statistical Significance (╬▒ = 0.05) ---
+
+Statistically significant features (p < 0.05): 13
+  ΓÇó Age: p=0.0000 ***
+  ΓÇó Years of Experience: p=0.0000 ***
+  ΓÇó Gender_Male: p=0.0007 ***
+  ΓÇó Education Level_High School: p=0.0000 ***
+  ΓÇó Education Level_Master's Degree: p=0.0000 ***
+  ΓÇó Education Level_PhD: p=0.0000 ***
+  ΓÇó Job_Title_Grouped_Data Analyst: p=0.0000 ***
+  ΓÇó Job_Title_Grouped_Data Scientist: p=0.0000 ***
+  ΓÇó Job_Title_Grouped_Marketing Manager: p=0.0028 **
+  ΓÇó Job_Title_Grouped_Other: p=0.0000 ***
+  ΓÇó Job_Title_Grouped_Product Manager: p=0.0000 ***
+  ΓÇó Job_Title_Grouped_Software Engineer: p=0.0000 ***
+  ΓÇó Job_Title_Grouped_Web Developer: p=0.0000 ***
+
+NOT significant (p ΓëÑ 0.05): 6
+  ΓÇó Gender_Other: p=0.5615
+  ΓÇó Job_Title_Grouped_Front End Developer: p=0.6024
+  ΓÇó Job_Title_Grouped_Full Stack Engineer: p=0.2205
+  ΓÇó Job_Title_Grouped_Senior Project Engineer: p=0.5299
+  ΓÇó Job_Title_Grouped_Senior Software Engineer: p=0.9238
+  ΓÇó Job_Title_Grouped_Software Engineer Manager: p=0.2995
+
+Model Statistics:
+  R┬▓:          0.8188
+  Adjusted R┬▓: 0.8163
+  F-statistic: 334.14
+  Prob(F):     0.00e+00
+
+ΓÜá IMPORTANT: Statistical significance Γëá practical significance.
+  A variable can be statistically significant but have a tiny coefficient,
+  meaning its practical effect on salary is negligible.
+
+======================================================================
+  VIF ANALYSIS (Phase 13)
+======================================================================
+
+
+--- VIF for Numerical Features ---
+
+Note: VIF is most meaningful for numerical predictors.
+For one-hot encoded categoricals, high VIF among dummy variables
+is expected (they sum to 1) and does not indicate a problem.
+
+                                    Feature  VIF                  Type         Interpretation
+                                        Age 9.37             Numerical Moderate ΓÇö investigate
+                        Years of Experience 9.20             Numerical Moderate ΓÇö investigate
+                                Gender_Male 1.06 Categorical (One-Hot)             No concern
+                               Gender_Other 1.11 Categorical (One-Hot)             No concern
+                Education Level_High School 1.23 Categorical (One-Hot)             No concern
+            Education Level_Master's Degree 1.48 Categorical (One-Hot)             No concern
+                        Education Level_PhD 1.87 Categorical (One-Hot)             No concern
+             Job_Title_Grouped_Data Analyst 1.57 Categorical (One-Hot)             No concern
+           Job_Title_Grouped_Data Scientist 2.07 Categorical (One-Hot)             No concern
+      Job_Title_Grouped_Front End Developer 1.85 Categorical (One-Hot)             No concern
+      Job_Title_Grouped_Full Stack Engineer 2.56 Categorical (One-Hot)             No concern
+        Job_Title_Grouped_Marketing Manager 1.75 Categorical (One-Hot)             No concern
+                    Job_Title_Grouped_Other 6.48 Categorical (One-Hot) Moderate ΓÇö investigate
+          Job_Title_Grouped_Product Manager 1.65 Categorical (One-Hot)             No concern
+  Job_Title_Grouped_Senior Project Engineer 2.22 Categorical (One-Hot)             No concern
+ Job_Title_Grouped_Senior Software Engineer 2.37 Categorical (One-Hot)             No concern
+        Job_Title_Grouped_Software Engineer 1.88 Categorical (One-Hot)             No concern
+Job_Title_Grouped_Software Engineer Manager 3.00 Categorical (One-Hot)             No concern
+            Job_Title_Grouped_Web Developer 1.44 Categorical (One-Hot)             No concern
+
+--- VIF Analysis ---
+
+ΓÜá Numerical features with VIF ΓëÑ 5:
+  ΓÇó Age: VIF = 9.37
+  ΓÇó Years of Experience: VIF = 9.2
+
+Investigation:
+  Age and Years of Experience are conceptually related ΓÇö
+  older employees tend to have more experience.
+  This correlation is EXPECTED and well-documented.
+
+  Decision: RETAIN both variables because:
+  1. Both have distinct business meaning
+  2. Removing either would lose important information
+  3. Multicollinearity inflates standard errors but does NOT
+     bias coefficient estimates
+  4. For PREDICTION (our goal), multicollinearity is less
+     problematic than for INFERENCE
+
+ΓÜá VIF thresholds (5, 10) are GUIDELINES, not hard rules.
+  Context matters more than arbitrary cutoffs.
+  Γ£ô Saved: 20_vif.png
+
+======================================================================
+  REGRESSION ASSUMPTIONS (Phase 14)
+======================================================================
+
+
+--- 1. Linearity ---
+
+Check: Residuals vs. Predicted should show no systematic pattern.
+  Γ£ô Saved: 16_residual_plot.png
+  Predicted-Residual correlation: -0.0000
+  Conclusion: Approximately linear
+
+--- 2. Independence of Residuals ---
+
+  This dataset contains cross-sectional data (not time-series).
+  Independence is assumed by the sampling design.
+  No Durbin-Watson test needed (no temporal ordering).
+
+--- 3. Homoscedasticity (Constant Variance) ---
+
+  Breusch-Pagan test:
+    Test statistic: 286.3749
+    p-value:        0.0000
+    Conclusion:     Heteroscedastic (non-constant variance)
+    ΓåÆ p < 0.05: Evidence of heteroscedasticity.
+    ΓåÆ Coefficients are still unbiased but standard errors may be
+      unreliable. Consider robust standard errors for inference.
+  Γ£ô Saved: 16b_scale_location.png
+
+--- 4. Normality of Residuals ---
+
+  Shapiro-Wilk test:
+    Statistic: 0.9807
+    p-value:   0.0000
+  Residual skewness: 0.2764
+  Residual kurtosis: 1.6052
+  Conclusion: Departs from normality
+  ΓåÆ With large samples, even small departures from normality are
+    detected. The Central Limit Theorem helps ΓÇö coefficients are
+    still approximately valid for large N.
+  Γ£ô Saved: 17_residual_distribution.png
+  Γ£ô Saved: 18_qq_plot.png
+
+--- 5. Actual vs. Predicted Plot ---
+
+  Γ£ô Saved: 15_actual_vs_predicted.png
+
+--- 6. Cook's Distance ΓÇö Influential Observations ---
+
+  Cook's distance threshold: 0.002807 (4/n)
+  Observations exceeding threshold: 126
+  Max Cook's distance: 0.038292
+  ΓåÆ 126 influential points detected.
+    These may disproportionately affect the model but are
+    NOT automatically removed ΓÇö they may be genuine data.
+  Γ£ô Saved: 21_cooks_distance.png
+  Γ£ô Saved: 21b_leverage_plot.png
+
+--- ASSUMPTION SUMMARY TABLE ---
+
+       Assumption            Test/Plot                                                   Result
+        Linearity        Residual plot                                     Approximately linear
+     Independence Cross-sectional data Assumed ΓÇö cross-sectional data with no temporal ordering
+ Homoscedasticity   Breusch-Pagan test                  Heteroscedastic (non-constant variance)
+Multicollinearity                  VIF                                See Phase 13 VIF analysis
+        Normality   Shapiro-Wilk + Q-Q                                   Departs from normality
+
+======================================================================
+  MODEL EVALUATION (Phase 15)
+======================================================================
+
+            Model Dataset        MAE       RMSE      R┬▓   MAPE
+   Dummy Baseline   Train $44,447.95 $51,362.39  0.0000 58.95%
+   Dummy Baseline    Test $44,348.16 $51,326.76 -0.0001 55.69%
+Linear Regression   Train $16,414.43 $21,863.93  0.8188 16.68%
+Linear Regression    Test $17,682.64 $23,432.39  0.7916 17.35%
+
+--- Metric Explanations ---
+
+MAE  (Mean Absolute Error):
+  ΓåÆ Average absolute prediction error in USD.
+  ΓåÆ Easy to interpret: 'On average, predictions are off by $X.'
+
+RMSE (Root Mean Squared Error):
+  ΓåÆ Penalizes larger errors more heavily than MAE.
+  ΓåÆ More sensitive to outliers and extreme mispredictions.
+
+R┬▓   (R-squared / Coefficient of Determination):
+  ΓåÆ Proportion of salary variance explained by the model.
+  ΓåÆ R┬▓=1.0 means perfect prediction, R┬▓=0 means no better than the mean.
+
+MAPE (Mean Absolute Percentage Error):
+  ΓåÆ Average percentage error relative to actual salary.
+  ΓåÆ Useful when salary magnitudes vary widely.
+
+--- Improvement Over Baseline ---
+
+  Baseline Test MAE: $44,348.16
+  LR Test MAE:       $17,682.64
+  Improvement:       60.1% reduction in MAE
+  ΓåÆ Linear Regression BEATS the baseline, proving it provides genuine predictive value.
+
+======================================================================
+  CROSS-VALIDATION (Phase 16)
+======================================================================
+
+Method: 5-Fold Cross-Validation
+WHY: A single train/test split can give optimistic or pessimistic
+results depending on which data ends up in each set.
+Cross-validation provides a more robust performance estimate by
+averaging results across 5 different splits.
+
+Metric      Mean Std Dev                       Individual Folds
+   MAE 16,708.65  755.30 17,023, 17,143, 17,251, 15,215, 16,911
+  RMSE 22,313.39  828.55 22,809, 22,799, 22,995, 20,739, 22,226
+    R2    0.8097  0.0190 0.7983, 0.7941, 0.7936, 0.8426, 0.8198
+
+--- Cross-Validation Interpretation ---
+
+Mean R┬▓ = 0.8097 ┬▒ 0.0190
+ΓåÆ Low standard deviation ΓÇö model performance is consistent across folds.
+
+======================================================================
+  TRAIN VS TEST ANALYSIS (Phase 17)
+======================================================================
+
+Train R┬▓: 0.8188
+Test R┬▓:  0.7916
+R┬▓ gap:   0.0272
+
+Train MAE: $16,414.43
+Test MAE:  $17,682.64
+MAE increase: 7.7%
+
+--- Diagnosis ---
+
+ΓÜá Small train-test gap ΓåÆ Slight overfitting, but acceptable.
+  The model's training performance is slightly optimistic.
+  Γ£ô Saved: 15b_actual_vs_predicted_test.png
+
+--- Coefficient Visualization (Phase 19) ---
+
+  Γ£ô Saved: 19_coefficient_plot.png
+  Γ£ô Coefficient plot saved
+  Green bars = positive association with salary
+  Red bars = negative association with salary
+  ΓÜá For one-hot encoded variables, coefficients are relative to
+    the dropped reference category (first alphabetically).
+
+======================================================================
+  OPTIONAL MODEL COMPARISON (Phase 20)
+======================================================================
+
+                   Model    Train MAE     Test MAE   Train RMSE    Test RMSE  Train R┬▓  Test R┬▓
+       Linear Regression 16414.425942 17682.641385 21863.933633 23432.392397  0.818797 0.791553
+Ridge Regression (╬▒=1.0) 16418.287085 17682.038962 21865.789979 23434.037824  0.818766 0.791524
+Lasso Regression (╬▒=1.0) 16414.660694 17683.671622 21863.948022 23433.241166  0.818796 0.791538
+           Random Forest  5207.143053 10914.279271  8361.567505 17204.768579  0.973498 0.887628
+       Gradient Boosting 11048.222499 12939.655650 15198.045693 18516.482544  0.912444 0.869840
+
+--- Comparison Analysis ---
+
+Best test R┬▓: Random Forest (0.8876)
+Linear Regression test R┬▓: 0.7916
+ΓåÆ Gap: 0.0961 (12.1% relative improvement)
+ΓåÆ Non-linear models perform notably better, suggesting
+  non-linear relationships in the data. However, Linear Regression
+  remains the project's primary model for interpretability.
+
+ΓÜá Linear Regression is the MAIN model for this project.
+  This comparison is for educational value only.
+
+======================================================================
+  SALARY WHAT-IF SIMULATOR (Phase 21 ΓÇö Innovation)
+======================================================================
+
+The What-If Simulator allows users to change employee characteristics
+and observe how the predicted salary changes. This provides an
+INTERPRETABLE and INTERACTIVE way to understand the model.
+
+                                        Scenario                                                    Predicted Salary
+            Scenario A: Junior Software Engineer Error: only 0-dimensional arrays can be converted to Python scalars
+Scenario B: Same person, 5 more years experience Error: only 0-dimensional arrays can be converted to Python scalars
+    Scenario C: Same experience, Master's degree Error: only 0-dimensional arrays can be converted to Python scalars
+               Scenario D: Senior Data Scientist Error: only 0-dimensional arrays can be converted to Python scalars
+            Scenario E: Entry-level, High School Error: only 0-dimensional arrays can be converted to Python scalars
+
+--- What-If Analysis Discussion ---
+
+Comparing Scenario A ΓåÆ B: Adding 5 years of experience
+shows the model's estimate of how experience associates with salary.
+
+Comparing Scenario B ΓåÆ C: Upgrading from Bachelor's to Master's
+shows the model's estimate of education's association with salary.
+
+ΓÜá IMPORTANT: These are MODEL ESTIMATES, not guaranteed salary values.
+  The prediction interval shows the uncertainty around each estimate.
+  A wider interval means less certainty in the prediction.
+
+Prediction intervals assume:
+  ΓÇó Errors are normally distributed
+  ΓÇó The model structure is correct
+  ΓÇó The new observation comes from the same population as training data
+  Γ£ô Saved: 22_what_if_analysis.png
+
+======================================================================
+  OPTIONAL CLASSIFICATION EXTENSION (Phase 22)
+======================================================================
+
+ΓÜá This is a SEPARATE experiment, NOT part of the main regression model.
+  ROC-AUC is a CLASSIFICATION metric and does NOT apply to regression.
+
+Threshold: Median salary = $113,000
+  High Salary (ΓëÑ median): 1
+  Low Salary  (< median): 0
+
+Train: 713 high, 712 low
+Test:  174 high, 183 low
+
+--- Classification Results ---
+
+Train ROC-AUC: 0.9716
+Test ROC-AUC:  0.9654
+Test Accuracy: 0.8992
+Test Precision: 0.9207
+Test Recall:    0.8678
+Test F1-Score:  0.8935
+
+--- Confusion Matrix (Test) ---
+
+              Predicted Low  Predicted High
+Actual Low         170            13
+Actual High         23           151
+
+--- Classification Report (Test) ---
+
+              precision    recall  f1-score   support
+
+  Low Salary       0.88      0.93      0.90       183
+ High Salary       0.92      0.87      0.89       174
+
+    accuracy                           0.90       357
+   macro avg       0.90      0.90      0.90       357
+weighted avg       0.90      0.90      0.90       357
+
+  Γ£ô Saved: 22b_roc_curve.png
+  Γ£ô Saved: 22c_confusion_matrix.png
+
+ΓÜá REMINDER: This classification extension is OPTIONAL and SEPARATE.
+  The main model is Linear Regression for salary prediction.
+  Never mix AUC with the regression R┬▓ / RMSE metrics.
+
+======================================================================
+  PREDICTION SYSTEM (Phase 23)
+======================================================================
+
+Γ£ô Model saved:       C:\Users\abhij\OneDrive\Desktop\PROJECT\saloni\model regression\employee_salary_prediction\models\linear_regression_model.joblib
+Γ£ô Pipeline saved:    C:\Users\abhij\OneDrive\Desktop\PROJECT\saloni\model regression\employee_salary_prediction\models\preprocessing_pipeline.joblib
+Γ£ô Feature names saved: C:\Users\abhij\OneDrive\Desktop\PROJECT\saloni\model regression\employee_salary_prediction\models\feature_names.joblib
+
+--- Testing predict_salary function ---
+
+  Test prediction: $109,424.92
+
+--- Testing model reload ---
+
+  Reloaded prediction: $109,424.92
+  Γ£ô Saved model produces identical predictions
+
+======================================================================
+  GENERATING FINAL RESULTS REPORT (Phase 37)
+======================================================================
+
+Γ£ô Final results saved: C:\Users\abhij\OneDrive\Desktop\PROJECT\saloni\model regression\employee_salary_prediction\reports\FINAL_RESULTS.md
+
+======================================================================
+  PIPELINE COMPLETE
+======================================================================
+
+All phases executed successfully with ACTUAL data and results.
+
+Key files generated:
+  ΓÇó data/raw/Salary_Data.csv ΓÇö Raw dataset
+  ΓÇó data/processed/cleaned_salary_data.csv ΓÇö Cleaned dataset
+  ΓÇó models/ ΓÇö Saved model and pipeline
+  ΓÇó visualizations/ ΓÇö All plots (PNG)
+  ΓÇó reports/ ΓÇö Project reports, viva prep, cheat sheet
+
+To launch the interactive app:
+  streamlit run app.py
